@@ -1,0 +1,20 @@
+{
+  "status": "success",
+  "model": "deepseek-flash",
+  "date": "2026-12-26",
+  "amounts": {
+    "principal": 12000,
+    "monthlyPrincipal": 1000,
+    "monthlyFee": 72,
+    "monthlyPayment": 1072,
+    "totalFee": 864,
+    "totalPayment": 12864
+  },
+  "rates": {
+    "monthlyRate": 0.006,
+    "monthlyIRR": 0.010861853567604385,
+    "nominalAnnualRate": 0.13034224281125262,
+    "effectiveAnnualRate": 0.13841785066409562
+  },
+  "explanation": "每月月供为1072，其中每月本金1000、每月手续费72，共12期；本金是12000，总手续费是864，总还款额是12864。\n\n名义年化是0.13034224281125262，有效年化是0.13841785066409562，二者都是小数形式的年化口径。名义年化按名义口径展示，有效年化则结合月IRR 0.010861853567604385所反映的资金时间因素来展示，因此有效年化高于名义年化。"
+}

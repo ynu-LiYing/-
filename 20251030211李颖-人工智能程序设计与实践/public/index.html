@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把分期月费率换算成清晰的月供、总手续费和真实年化成本。">
+  <title>分期 / 消费贷真实成本测算助手</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="eyebrow"><span aria-hidden="true">✎</span> 分期 / 消费贷真实成本测算助手</div>
+      <h1>别只看月供，<br><span>把真实成本算明白。</span></h1>
+      <p>用一句大白话描述贷款，我们负责抽取参数、逐期计算，再解释名义年化与真实年化的差别。</p>
+      <div class="hero-notes" aria-label="产品特点">
+        <span>数字由代码计算</span>
+        <span>每期现金流透明</span>
+        <span>不保存贷款信息</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="paper-card composer" aria-labelledby="input-title">
+        <div class="card-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2 id="input-title">说说你的分期方案</h2>
+            <p>请写明本金、期数、月费率和还款方式。</p>
+          </div>
+        </div>
+
+        <form id="loan-form">
+          <label class="sr-only" for="loan-input">贷款描述</label>
+          <textarea id="loan-input" name="text" rows="5" maxlength="2000" required placeholder="例如：我借 12000 元，手续费分 12 期还，月费率 0.6%，等本等息。"></textarea>
+          <div class="examples" aria-label="示例">
+            <span>试试这些例子</span>
+            <button type="button" class="example-button" data-example="我借 12000 元，手续费分 12 期还，月费率 0.6%，等本等息。">12000 元 · 12 期</button>
+            <button type="button" class="example-button" data-example="消费贷本金 30000 元，手续费分期 24 期，月手续费率 0.45%，每月等本等息还款。">30000 元 · 24 期</button>
+            <button type="button" class="example-button" data-example="借款 8000 元，等本等息，分 6 期，每月按原始本金收取 0.8% 的手续费。">8000 元 · 6 期</button>
+          </div>
+          <button id="submit-button" class="primary-button" type="submit">
+            <span id="submit-label">算出真实成本</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div id="loading" class="loading" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          正在抽取参数并由代码逐期计算，请稍候…
+        </div>
+        <div id="error" class="notice error" role="alert" hidden></div>
+        <div id="follow-up" class="notice follow-up" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="results" class="results" aria-labelledby="result-title" hidden>
+        <div class="section-heading">
+          <span class="step-number">02</span>
+          <div>
+            <p class="kicker">你的测算结果</p>
+            <h2 id="result-title">这笔分期，成本在这里</h2>
+          </div>
+        </div>
+
+        <div class="result-cards">
+          <article class="result-card mint">
+            <span>每月月供</span>
+            <strong id="monthly-payment">—</strong>
+            <small id="monthly-composition"></small>
+          </article>
+          <article class="result-card yellow">
+            <span>总手续费</span>
+            <strong id="total-fee">—</strong>
+            <small id="total-payment"></small>
+          </article>
+          <article class="result-card coral">
+            <span>真实年化 · 有效年化</span>
+            <strong id="effective-rate">—</strong>
+            <small>考虑每月还款占用本金后的年化</small>
+          </article>
+        </div>
+
+        <div class="detail-grid">
+          <section class="paper-card rate-card" aria-labelledby="rate-title">
+            <h3 id="rate-title">年化口径别混淆</h3>
+            <dl class="rate-list">
+              <div><dt>名义年化（12 × 月 IRR）</dt><dd id="nominal-rate">—</dd></div>
+              <div><dt>有效年化（复利口径）</dt><dd id="effective-rate-detail">—</dd></div>
+              <div><dt>每月内部收益率（月 IRR）</dt><dd id="monthly-irr">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="paper-card basis-card" aria-labelledby="basis-title">
+            <h3 id="basis-title">计算依据 · 公式代入</h3>
+            <ol id="calculation-basis"></ol>
+          </section>
+        </div>
+
+        <section class="paper-card schedule-card" aria-labelledby="schedule-title">
+          <div class="table-heading">
+            <div>
+              <h3 id="schedule-title">每期还款明细</h3>
+              <p>每月均按原始本金计收手续费。</p>
+            </div>
+            <span id="schedule-count" class="small-tag"></span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">期数</th><th scope="col">偿还本金</th><th scope="col">手续费</th><th scope="col">月供</th><th scope="col">剩余本金</th></tr>
+              </thead>
+              <tbody id="schedule-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="paper-card explanation-card" aria-labelledby="explanation-title">
+          <div class="explanation-icon" aria-hidden="true">AI</div>
+          <div>
+            <h3 id="explanation-title">AI 大白话解释</h3>
+            <p class="explanation-note">仅解释上方已核算数字，不参与计算。</p>
+            <div id="ai-explanation" class="explanation-copy"></div>
+            <p id="explanation-error" class="inline-warning" hidden></p>
+          </div>
+        </section>
+      </section>
+
+      <aside class="limitations" aria-labelledby="limitations-title">
+        <strong id="limitations-title">适用范围说明</strong>
+        <p>目前仅支持等本等息 / 手续费分期；暂不支持先息后本、一次性手续费、提前还款。缺少数值时，请按提示补充后重新提交。</p>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
